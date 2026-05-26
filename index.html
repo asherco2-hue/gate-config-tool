@@ -1,0 +1,614 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Real-Time Gate — כלי הגדרה</title>
+<style>
+:root {
+  --bg: #0d1017;
+  --surface: #161b27;
+  --surface2: #1e2436;
+  --surface3: #252d42;
+  --border: #2a3150;
+  --accent: #4f8ef7;
+  --green: #3ecf8e;
+  --red: #f75f5f;
+  --yellow: #f7c948;
+  --text: #e4e8f0;
+  --muted: #5a6380;
+  --radius: 10px;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Segoe UI', system-ui, sans-serif;
+  font-size: 14px;
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+}
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 36px;
+  width: 100%;
+  max-width: 540px;
+  box-shadow: 0 20px 60px rgba(0,0,0,.5);
+}
+
+/* Logo */
+.logo { display: flex; align-items: center; gap: 14px; margin-bottom: 32px; }
+.logo-icon {
+  width: 48px; height: 48px;
+  background: linear-gradient(135deg, #4f8ef7, #7c6af7);
+  border-radius: 13px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 24px; flex-shrink: 0;
+}
+.logo-title { font-size: 19px; font-weight: 800; letter-spacing: -.3px; }
+.logo-sub { font-size: 12px; color: var(--muted); margin-top: 3px; }
+
+/* Steps */
+.step { display: none; }
+.step.active { display: block; }
+
+/* Connect step */
+.connect-box {
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 32px 24px;
+  text-align: center;
+}
+.connect-icon { font-size: 52px; margin-bottom: 16px; }
+.connect-title { font-size: 16px; font-weight: 700; margin-bottom: 10px; }
+.connect-desc {
+  color: var(--muted); font-size: 13px; line-height: 1.7;
+  margin-bottom: 24px;
+}
+.browser-note {
+  display: inline-flex; align-items: center; gap: 6px;
+  background: rgba(247,199,72,.1); border: 1px solid rgba(247,199,72,.25);
+  border-radius: 6px; padding: 6px 12px;
+  font-size: 12px; color: var(--yellow); margin-bottom: 20px;
+}
+
+/* Buttons */
+.btn {
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 11px 22px; border-radius: 8px;
+  font-size: 14px; font-weight: 600; cursor: pointer;
+  border: none; transition: all .15s; letter-spacing: -.1px;
+}
+.btn-primary { background: var(--accent); color: #fff; }
+.btn-primary:hover:not(:disabled) { background: #3b7de8; transform: translateY(-1px); }
+.btn-primary:disabled { opacity: .45; cursor: not-allowed; }
+.btn-success { background: var(--green); color: #071a10; }
+.btn-success:hover:not(:disabled) { filter: brightness(1.1); transform: translateY(-1px); }
+.btn-success:disabled { opacity: .45; cursor: not-allowed; }
+.btn-outline {
+  background: transparent; border: 1px solid var(--border);
+  color: var(--muted);
+}
+.btn-outline:hover { background: var(--surface2); color: var(--text); }
+.btn-sm { padding: 7px 14px; font-size: 12px; }
+
+/* Status bar */
+.status-bar {
+  display: flex; align-items: center; gap: 10px;
+  padding: 10px 14px;
+  background: var(--surface2); border: 1px solid var(--border);
+  border-radius: 8px; margin-bottom: 24px; font-size: 13px;
+}
+.dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+.dot.green { background: var(--green); box-shadow: 0 0 7px var(--green); }
+.dot.yellow { background: var(--yellow); }
+.dot.red { background: var(--red); }
+.status-serial { margin-right: auto; font-family: monospace; font-size: 12px; color: var(--muted); }
+
+/* Warning box */
+.warning {
+  display: flex; align-items: flex-start; gap: 10px;
+  background: rgba(247,199,72,.07);
+  border: 1px solid rgba(247,199,72,.25);
+  border-radius: 8px; padding: 12px 14px;
+  font-size: 12px; color: var(--yellow); margin-bottom: 20px; line-height: 1.6;
+}
+
+/* Section title */
+.section-title {
+  font-size: 11px; font-weight: 700; text-transform: uppercase;
+  letter-spacing: .8px; color: var(--muted);
+  margin: 22px 0 14px;
+  display: flex; align-items: center; gap: 10px;
+}
+.section-title::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+
+/* Form */
+.form-group { margin-bottom: 14px; }
+.form-label {
+  display: block; font-size: 12px; color: var(--muted);
+  margin-bottom: 6px; font-weight: 600;
+}
+.form-input {
+  width: 100%; padding: 10px 14px;
+  background: var(--surface2); border: 1px solid var(--border);
+  border-radius: 8px; color: var(--text); font-size: 14px;
+  outline: none; transition: border .15s;
+  direction: ltr; text-align: left;
+}
+.form-input:focus { border-color: var(--accent); background: var(--surface3); }
+.form-input::placeholder { color: var(--muted); }
+.form-hint { font-size: 11px; color: var(--muted); margin-top: 5px; line-height: 1.5; }
+
+.password-wrap { position: relative; }
+.password-wrap .form-input { padding-left: 42px; }
+.toggle-pass {
+  position: absolute; left: 12px; top: 50%; transform: translateY(-50%);
+  background: none; border: none; cursor: pointer; color: var(--muted);
+  font-size: 15px; padding: 0; line-height: 1;
+}
+.toggle-pass:hover { color: var(--text); }
+
+/* Actions */
+.actions { display: flex; gap: 10px; margin-top: 28px; align-items: center; }
+
+/* Success */
+.success-wrap { text-align: center; padding: 16px 0; }
+.success-icon { font-size: 64px; margin-bottom: 20px; }
+.success-title { font-size: 20px; font-weight: 800; margin-bottom: 10px; }
+.success-desc { color: var(--muted); font-size: 13px; line-height: 1.7; }
+
+/* Log */
+.log {
+  margin-top: 16px; padding: 10px 14px;
+  background: #080b11; border: 1px solid var(--border);
+  border-radius: 8px; font-family: 'Cascadia Code', 'Consolas', monospace;
+  font-size: 11px; color: #4a7a4a;
+  max-height: 110px; overflow-y: auto;
+  line-height: 1.6; display: none;
+}
+.log.show { display: block; }
+.log .err { color: var(--red); }
+.log .ok  { color: var(--green); }
+.log .tx  { color: var(--accent); }
+
+/* Spinner */
+@keyframes spin { to { transform: rotate(360deg); } }
+.spinner {
+  width: 16px; height: 16px; border: 2px solid rgba(255,255,255,.2);
+  border-top-color: #fff; border-radius: 50%;
+  animation: spin .7s linear infinite; display: inline-block;
+}
+
+/* WiFi picker */
+.ssid-row { display: flex; gap: 8px; }
+.ssid-row .form-input { flex: 1; }
+.wifi-list {
+  background: var(--surface3); border: 1px solid var(--border);
+  border-radius: 8px; margin-top: 6px; overflow: hidden;
+  display: none;
+}
+.wifi-list.show { display: block; }
+.wifi-item {
+  display: flex; align-items: center; gap: 10px;
+  padding: 9px 14px; cursor: pointer; border-bottom: 1px solid var(--border);
+  transition: background .1s; font-size: 13px;
+}
+.wifi-item:last-child { border-bottom: none; }
+.wifi-item:hover { background: var(--surface2); }
+.wifi-ssid { flex: 1; font-weight: 500; }
+.wifi-rssi { font-size: 11px; color: var(--muted); }
+.wifi-lock { font-size: 12px; color: var(--muted); }
+</style>
+</head>
+<body>
+<div class="card">
+
+  <!-- Logo -->
+  <div class="logo">
+    <div class="logo-icon">📟</div>
+    <div>
+      <div class="logo-title">Real-Time Gate</div>
+      <div class="logo-sub">כלי הגדרה דרך USB — ללא Arduino IDE</div>
+    </div>
+  </div>
+
+  <!-- ── Step 1: Connect ── -->
+  <div class="step active" id="step-connect">
+    <div class="connect-box">
+      <div class="connect-icon">🔌</div>
+      <div class="connect-title">חבר את המכשיר</div>
+      <div class="connect-desc">
+        חבר את מכשיר השער לכבל USB ואז לחץ "התחבר".<br>
+        הדפדפן יפתח חלון בחירת פורט — בחר את הCOM של המכשיר.
+      </div>
+      <div class="browser-note">⚠️ נדרש Chrome או Edge — לא Firefox/Safari</div>
+      <br>
+      <button class="btn btn-primary" onclick="connectDevice()" id="btn-connect">
+        🔌 התחבר למכשיר
+      </button>
+    </div>
+    <div class="log" id="log1"></div>
+  </div>
+
+  <!-- ── Step 2: Configure ── -->
+  <div class="step" id="step-config">
+    <div class="status-bar">
+      <div class="dot green"></div>
+      <span>מחובר</span>
+      <span class="status-serial" id="status-serial"></span>
+      <button class="btn btn-outline btn-sm" onclick="pingDevice()">🔄 רענן</button>
+    </div>
+
+    <div class="warning">
+      <span>⚠️</span>
+      <span>לחיצה על "שמור" תאתחל את המכשיר אוטומטית ותנתק את החיבור.</span>
+    </div>
+
+    <!-- Device ID -->
+    <div class="section-title">זהות המכשיר</div>
+    <div class="form-group">
+      <label class="form-label">מספר סידורי</label>
+      <input class="form-input" id="cfg-serial" placeholder="GATE-001">
+      <div class="form-hint">חייב להיות ייחודי לכל מכשיר: GATE-001, GATE-002 וכו׳</div>
+    </div>
+
+    <!-- Server -->
+    <div class="section-title">כתובת שרת</div>
+    <div class="form-group">
+      <label class="form-label">URL שרת ניהול</label>
+      <input class="form-input" id="cfg-server" placeholder="http://10.100.102.17:8000">
+    </div>
+
+    <!-- WiFi 1 -->
+    <div class="section-title">רשת WiFi ראשית</div>
+    <div class="form-group">
+      <label class="form-label">שם רשת (SSID)</label>
+      <div class="ssid-row">
+        <input class="form-input" id="cfg-ssid1" placeholder="שם הרשת">
+        <button class="btn btn-outline" id="btn-scan" onclick="scanNetworks()" type="button" title="סרוק רשתות בסביבה">📡 סרוק</button>
+      </div>
+      <div class="wifi-list" id="wifi-list1"></div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">סיסמה</label>
+      <div class="password-wrap">
+        <input class="form-input" id="cfg-pass1" type="password" placeholder="השאר ריק לשמור סיסמה קיימת">
+        <button class="toggle-pass" onclick="togglePass('cfg-pass1', this)" type="button">👁</button>
+      </div>
+      <div class="form-hint">ריק = לא לשנות סיסמה שכבר שמורה במכשיר</div>
+    </div>
+
+    <!-- WiFi 2 -->
+    <div class="section-title">רשת WiFi נוספת (אופציונלי)</div>
+    <div class="form-group">
+      <label class="form-label">שם רשת נוספת (SSID)</label>
+      <div class="ssid-row">
+        <input class="form-input" id="cfg-ssid2" placeholder="לדוגמה: רשת המשרד">
+        <button class="btn btn-outline" onclick="scanNetworks2()" type="button" title="סרוק רשתות בסביבה">📡 סרוק</button>
+      </div>
+      <div class="wifi-list" id="wifi-list2"></div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">סיסמה</label>
+      <div class="password-wrap">
+        <input class="form-input" id="cfg-pass2" type="password" placeholder="סיסמת הרשת השנייה">
+        <button class="toggle-pass" onclick="togglePass('cfg-pass2', this)" type="button">👁</button>
+      </div>
+    </div>
+
+    <!-- ── סלולר (גיבוי) ── -->
+    <div class="section-title">📶 גיבוי סלולרי (SIM)</div>
+    <div class="form-group">
+      <label class="form-label">מצב סלולרי</label>
+      <select class="form-input" id="cfg-cell-mode">
+        <option value="off" selected>🚫 כבוי — WiFi בלבד</option>
+        <option value="backup">🛡️ Backup — סלולר רק כשWiFi נופל</option>
+        <option value="primary">📡 Primary — סלולר ראשי, WiFi backup</option>
+        <option value="only">📵 רק סלולרי — ללא WiFi</option>
+      </select>
+      <div class="form-hint">ברירת מחדל: WiFi-primary + Cellular backup (פעיל מיידית כשWiFi נופל)</div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">APN (שם ספק רשת)</label>
+      <input class="form-input" id="cfg-cell-apn" placeholder="internet">
+      <div class="form-hint">פרטנר: internet · סלקום: internet.cellcom · פלאפון: pelephone.web · התקשר לספק אם לא בטוח</div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">SIM PIN (אם הופעל)</label>
+      <input class="form-input" id="cfg-cell-pin" placeholder="ריק = SIM ללא PIN" maxlength="8">
+      <div class="form-hint">השאר ריק אם הSIM ללא הגנת PIN (מומלץ)</div>
+    </div>
+
+    <div class="actions">
+      <button class="btn btn-success" onclick="saveConfig()" id="btn-save">
+        💾 שמור והפעל מחדש
+      </button>
+      <button class="btn btn-outline" onclick="disconnect()">התנתק</button>
+    </div>
+    <div class="log show" id="log2"></div>
+  </div>
+
+  <!-- ── Step 3: Done ── -->
+  <div class="step" id="step-done">
+    <div class="success-wrap">
+      <div class="success-icon">✅</div>
+      <div class="success-title">הגדרות נשמרו!</div>
+      <div class="success-desc">
+        המכשיר הופעל מחדש ומתחבר ל-WiFi.<br>
+        תוך כמה שניות הוא יופיע בדשבורד תחת "שערים ממתינים לרישום".
+      </div>
+      <div class="actions" style="justify-content: center; margin-top: 28px;">
+        <button class="btn btn-primary" onclick="resetTool()">⚙️ הגדר מכשיר נוסף</button>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+// ── State ─────────────────────────────────────
+let port     = null;
+let reader   = null;
+let rxBuf    = '';
+let onReady  = null;   // resolves when RTGATE:READY: received
+
+// ── Utilities ─────────────────────────────────
+function showStep(id) {
+  document.querySelectorAll('.step').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+function addLog(msg, cls, logId = 'log1') {
+  const el = document.getElementById(logId);
+  if (!el) return;
+  el.classList.add('show');
+  const line = document.createElement('div');
+  if (cls) line.className = cls;
+  line.textContent = msg;
+  el.appendChild(line);
+  el.scrollTop = el.scrollHeight;
+}
+
+function sleep(ms) { return new Promise(r => setTimeout(r, ms)); }
+
+// ── Serial I/O ────────────────────────────────
+async function sendLine(text) {
+  if (!port?.writable) return;
+  const w = port.writable.getWriter();
+  await w.write(new TextEncoder().encode(text + '\n'));
+  w.releaseLock();
+}
+
+async function startReading() {
+  const ds = new TextDecoderStream();
+  port.readable.pipeTo(ds.writable).catch(() => {});
+  reader = ds.readable.getReader();
+  (async () => {
+    while (true) {
+      try {
+        const { value, done } = await reader.read();
+        if (done) break;
+        rxBuf += value;
+        const lines = rxBuf.split('\n');
+        rxBuf = lines.pop();
+        for (const line of lines) handleLine(line.trim());
+      } catch { break; }
+    }
+  })();
+}
+
+function handleLine(raw) {
+  if (!raw) return;
+  console.log('[RX]', raw);
+
+  if (raw.startsWith('RTGATE:READY:')) {
+    try {
+      const cfg = JSON.parse(raw.slice('RTGATE:READY:'.length));
+      addLog('✓ קיבלתי הגדרות מהמכשיר', 'ok', 'log1');
+      populateForm(cfg);
+      document.getElementById('status-serial').textContent = cfg.serial || '';
+      showStep('step-config');
+      if (onReady) { onReady(cfg); onReady = null; }
+    } catch (e) {
+      addLog('✗ שגיאה בפענוח: ' + e.message, 'err', 'log1');
+    }
+    return;
+  }
+
+  if (raw === 'RTGATE:SCANNING') {
+    addLog('📡 סורק רשתות...', '', 'log2');
+    return;
+  }
+
+  if (raw.startsWith('RTGATE:NETWORKS:')) {
+    try {
+      const nets = JSON.parse(raw.slice('RTGATE:NETWORKS:'.length));
+      renderWifiList(nets, _scanTarget);
+      document.getElementById('btn-scan').disabled = false;
+      document.getElementById('btn-scan').innerHTML = '📡 סרוק';
+    } catch(e) {
+      addLog('✗ שגיאה: ' + e.message, 'err', 'log2');
+    }
+    return;
+  }
+
+  if (raw === 'RTGATE:OK') {
+    addLog('✓ הגדרות נשמרו — המכשיר מאתחל...', 'ok', 'log2');
+    setTimeout(() => showStep('step-done'), 1800);
+    return;
+  }
+
+  if (raw.startsWith('RTGATE:ERR:')) {
+    addLog('✗ שגיאה: ' + raw.slice(11), 'err', 'log2');
+    document.getElementById('btn-save').disabled = false;
+    document.getElementById('btn-save').innerHTML = '💾 שמור והפעל מחדש';
+    return;
+  }
+}
+
+function populateForm(cfg) {
+  document.getElementById('cfg-serial').value = cfg.serial || '';
+  document.getElementById('cfg-server').value = cfg.server || '';
+  document.getElementById('cfg-ssid1').value  = cfg.ssid1  || '';
+  document.getElementById('cfg-ssid2').value  = cfg.ssid2  || '';
+  document.getElementById('cfg-pass1').value  = '';
+  document.getElementById('cfg-pass2').value  = '';
+  // Cellular (defaults: off, no APN)
+  document.getElementById('cfg-cell-mode').value = cfg.cell_mode || 'off';
+  document.getElementById('cfg-cell-apn').value  = cfg.cell_apn  || '';
+  document.getElementById('cfg-cell-pin').value  = '';  // never echo PIN
+}
+
+// ── Connect ───────────────────────────────────
+async function connectDevice() {
+  if (!navigator.serial) {
+    alert('הדפדפן הזה לא תומך ב-Web Serial API.\nאנא פתח את הקובץ הזה ב-Chrome או Edge.');
+    return;
+  }
+  const btn = document.getElementById('btn-connect');
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spinner"></span> מתחבר...';
+
+  try {
+    port = await navigator.serial.requestPort();
+    await port.open({ baudRate: 115200 });
+    addLog('✓ פורט USB נפתח — ממתין למכשיר...');
+    await startReading();
+
+    // Wait for READY (may arrive at boot or via PING)
+    const readyPromise = new Promise(res => { onReady = res; });
+    await sleep(800);
+    await sendLine('RTGATE:PING');
+    addLog('→ שלחתי PING', 'tx');
+
+    const timeout = new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), 5000));
+    await Promise.race([readyPromise, timeout]);
+
+  } catch (e) {
+    if (e.message === 'timeout') {
+      addLog('⚠ לא קיבלתי תגובה — לחץ כפתור Reset על המכשיר ונסה שוב', 'err');
+    } else if (!e.message.includes('No port selected')) {
+      addLog('✗ ' + e.message, 'err');
+    }
+    btn.disabled = false;
+    btn.innerHTML = '🔌 התחבר למכשיר';
+    onReady = null;
+    if (port) { try { await port.close(); } catch {} port = null; }
+  }
+}
+
+async function pingDevice() {
+  addLog('→ רענון הגדרות...', 'tx', 'log2');
+  await sendLine('RTGATE:PING');
+}
+
+// ── Save ──────────────────────────────────────
+async function saveConfig() {
+  const payload = {
+    serial: document.getElementById('cfg-serial').value.trim(),
+    server: document.getElementById('cfg-server').value.trim(),
+    ssid1:  document.getElementById('cfg-ssid1').value.trim(),
+    ssid2:  document.getElementById('cfg-ssid2').value.trim(),
+    pass2:  document.getElementById('cfg-pass2').value,
+    // Cellular config (firmware Phase 2 — currently stored for future use)
+    cell_mode: document.getElementById('cfg-cell-mode').value,  // off|backup|primary|only
+    cell_apn:  document.getElementById('cfg-cell-apn').value.trim(),
+    cell_pin:  document.getElementById('cfg-cell-pin').value.trim(),
+  };
+  const p1 = document.getElementById('cfg-pass1').value;
+  if (p1) payload.pass1 = p1;                    // only send if user typed
+
+  if (!payload.serial) {
+    addLog('✗ חובה למלא מספר סידורי', 'err', 'log2'); return;
+  }
+  if (!payload.server) {
+    addLog('✗ חובה למלא כתובת שרת', 'err', 'log2'); return;
+  }
+
+  const btn = document.getElementById('btn-save');
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spinner"></span> שומר...';
+  addLog('→ שולח הגדרות...', 'tx', 'log2');
+  await sendLine('RTGATE:SET:' + JSON.stringify(payload));
+}
+
+// ── Helpers ───────────────────────────────────
+// ── WiFi Scanner ──────────────────────────────
+let _scanTarget = 1;
+
+function rssiToIcon(rssi) {
+  if (rssi >= -55) return '▂▄▆█';
+  if (rssi >= -70) return '▂▄▆_';
+  if (rssi >= -80) return '▂▄__';
+  return '▂___';
+}
+
+function renderWifiList(nets, target) {
+  const listEl = document.getElementById('wifi-list' + target);
+  if (!nets.length) {
+    listEl.innerHTML = '<div class="wifi-item" style="color:var(--muted)">לא נמצאו רשתות</div>';
+  } else {
+    listEl.innerHTML = nets.map(n =>
+      `<div class="wifi-item" onclick="pickWifi(${target},'${n.ssid.replace(/'/g,"\\'")}')">
+        <span class="wifi-ssid">${n.ssid}</span>
+        <span class="wifi-rssi">${rssiToIcon(n.rssi)} ${n.rssi}dBm</span>
+        <span class="wifi-lock">${n.open ? '🔓' : '🔒'}</span>
+      </div>`
+    ).join('');
+  }
+  listEl.classList.add('show');
+}
+
+function pickWifi(target, ssid) {
+  document.getElementById('cfg-ssid' + target).value = ssid;
+  document.getElementById('wifi-list' + target).classList.remove('show');
+  document.getElementById('cfg-pass' + target).focus();
+}
+
+async function scanNetworks() {
+  _scanTarget = 1;
+  const btn = document.getElementById('btn-scan');
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spinner"></span>';
+  document.getElementById('wifi-list1').classList.remove('show');
+  addLog('→ מבקש סריקת WiFi...', 'tx', 'log2');
+  await sendLine('RTGATE:SCAN');
+}
+
+async function scanNetworks2() {
+  _scanTarget = 2;
+  document.getElementById('wifi-list2').classList.remove('show');
+  addLog('→ מבקש סריקת WiFi...', 'tx', 'log2');
+  await sendLine('RTGATE:SCAN');
+}
+
+function togglePass(id, btn) {
+  const inp = document.getElementById(id);
+  if (inp.type === 'password') { inp.type = 'text';     btn.textContent = '🙈'; }
+  else                         { inp.type = 'password'; btn.textContent = '👁'; }
+}
+
+async function disconnect() {
+  onReady = null;
+  if (reader) { try { reader.cancel(); } catch {} reader = null; }
+  if (port)   { try { await port.close(); } catch {} port = null; }
+  showStep('step-connect');
+  document.getElementById('btn-connect').disabled = false;
+  document.getElementById('btn-connect').innerHTML = '🔌 התחבר למכשיר';
+  document.getElementById('log1').textContent = '';
+  document.getElementById('log1').classList.remove('show');
+}
+
+function resetTool() {
+  disconnect();
+}
+</script>
+</body>
+</html>
